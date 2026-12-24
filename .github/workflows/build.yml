@@ -1,0 +1,38 @@
+
+name: Build DM56 APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check ZIP file
+        run: ls -lah
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract project
+        run: |
+          unzip -q "DM56_Navigation_Bridge_Project (1).zip" -d source
+          find source -maxdepth 4 -type f | head -50
+
+      - name: Build APK
+        run: |
+          find source -name gradlew -type f
+          cd source/DM56_Navigation_Bridge
+          gradle --no-daemon assembleDebug
